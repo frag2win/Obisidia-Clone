@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.db.mongo import get_db
 from app.dependencies import get_current_user
 from app.schemas.note import NoteCreate, NoteOut, NoteUpdate
@@ -28,9 +29,16 @@ def parse_object_id(raw_id: str) -> ObjectId:
 
 
 @router.get("", response_model=list[NoteOut])
-async def list_notes(current_user: dict = Depends(get_current_user)):
+async def list_notes(
+    q: Optional[str] = Query(default=None),
+    current_user: dict = Depends(get_current_user),
+):
     db = get_db()
-    cursor = db.notes.find({"owner_id": current_user["id"]}).sort("updated_at", -1)
+    query: dict = {"owner_id": current_user["id"]}
+    if q and q.strip():
+        pattern = {"$regex": q.strip(), "$options": "i"}
+        query["$or"] = [{"title": pattern}, {"content": pattern}]
+    cursor = db.notes.find(query).sort("updated_at", -1)
     docs = await cursor.to_list(length=200)
     return [serialize_note(d) for d in docs]
 

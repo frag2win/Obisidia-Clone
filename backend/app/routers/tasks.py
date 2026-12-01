@@ -1,9 +1,10 @@
 from datetime import datetime, timezone
 from bson import ObjectId
-from fastapi import APIRouter, Depends, HTTPException, status
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from app.db.mongo import get_db
 from app.dependencies import get_current_user
-from app.schemas.task import TaskCreate, TaskOut, TaskUpdate
+from app.schemas.task import TaskCreate, TaskOut, TaskPriority, TaskStatus, TaskUpdate
 
 router = APIRouter(prefix="/api/tasks", tags=["Tasks"])
 
@@ -30,9 +31,18 @@ def parse_object_id(raw_id: str) -> ObjectId:
 
 
 @router.get("", response_model=list[TaskOut])
-async def list_tasks(current_user: dict = Depends(get_current_user)):
+async def list_tasks(
+    status_filter: Optional[TaskStatus] = Query(default=None, alias="status"),
+    priority: Optional[TaskPriority] = Query(default=None),
+    current_user: dict = Depends(get_current_user),
+):
     db = get_db()
-    cursor = db.tasks.find({"owner_id": current_user["id"]}).sort("created_at", -1)
+    query: dict = {"owner_id": current_user["id"]}
+    if status_filter is not None:
+        query["status"] = status_filter
+    if priority is not None:
+        query["priority"] = priority
+    cursor = db.tasks.find(query).sort("created_at", -1)
     docs = await cursor.to_list(length=200)
     return [serialize_task(d) for d in docs]
 
