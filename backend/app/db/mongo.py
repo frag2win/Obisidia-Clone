@@ -11,10 +11,20 @@ class MongoManager:
 mongo = MongoManager()
 
 
+async def ensure_indexes() -> None:
+    if mongo.db is None:
+        return
+    await mongo.db.users.create_index("email", unique=True)
+    await mongo.db.preferences.create_index("owner_id", unique=True)
+    for col in ("tasks", "notes", "events", "categories", "conversations", "documents"):
+        await mongo.db[col].create_index("owner_id")
+
+
 async def connect_to_mongo() -> None:
     mongo.client = AsyncMongoClient(settings.MONGODB_URI)
     mongo.db = mongo.client[settings.MONGODB_DB_NAME]
     await mongo.client.admin.command("ping")
+    await ensure_indexes()
 
 
 async def close_mongo_connection() -> None:
