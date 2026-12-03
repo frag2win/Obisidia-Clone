@@ -59,7 +59,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <h1 className="font-serif text-3xl font-bold text-[#1E242B]">Settings</h1>
 
       {error && (
         <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-200">

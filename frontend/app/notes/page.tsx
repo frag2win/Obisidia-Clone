@@ -105,7 +105,7 @@ export default function NotesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Notes</h1>
+        <h1 className="font-serif text-3xl font-bold text-[#1E242B]">Notes</h1>
         <div className="relative w-full sm:w-64">
           <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <Input

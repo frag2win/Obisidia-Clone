@@ -1,127 +1,70 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { apiFetch } from "@/lib/api";
-import type { User } from "@/types/workspace";
+import { useEffect, useRef } from "react";
+import "./auth.css";
+
+const BODY_HTML = "<div class=\"page\">\n<section class=\"visual\">\n<div class=\"sun\"></div>\n<svg class=\"scene\" viewBox=\"0 0 900 1100\" preserveAspectRatio=\"xMidYMid slice\" role=\"img\" aria-label=\"Hand-drawn top-down illustration of a student's cluttered wooden study desk\">\n<defs>\n <linearGradient id=\"wood\" x2=\"0\" y2=\"1\"><stop stop-color=\"#bd8961\"/><stop offset=\".48\" stop-color=\"#a97853\"/><stop offset=\"1\" stop-color=\"#86583e\"/></linearGradient>\n <linearGradient id=\"paper\" x2=\"1\" y2=\"1\"><stop stop-color=\"#fff8e9\"/><stop offset=\"1\" stop-color=\"#e7d9c1\"/></linearGradient>\n <linearGradient id=\"screen\" x2=\"0\" y2=\"1\"><stop stop-color=\"#344b59\"/><stop offset=\"1\" stop-color=\"#1f303a\"/></linearGradient>\n <linearGradient id=\"notebook\" x2=\"1\" y2=\"1\"><stop stop-color=\"#d8e0d3\"/><stop offset=\"1\" stop-color=\"#9eaf9f\"/></linearGradient>\n <filter id=\"shadow\"><feGaussianBlur stdDeviation=\"10\"/></filter>\n <filter id=\"soft\"><feGaussianBlur stdDeviation=\"2\"/></filter>\n</defs>\n<rect width=\"900\" height=\"1100\" fill=\"#51463c\"/>\n<rect x=\"-20\" y=\"-10\" width=\"940\" height=\"1120\" rx=\"12\" fill=\"url(#wood)\" stroke=\"#69452f\" stroke-width=\"22\"/>\n<g opacity=\".14\" stroke=\"#f5d2a4\" stroke-width=\"3\">\n <path d=\"M0 100Q300 70 900 110M0 240Q400 210 900 260M0 420Q450 390 900 440M0 650Q400 620 900 680M0 880Q420 850 900 900\"/>\n <path d=\"M110 0Q90 400 130 1100M650 0Q680 500 640 1100\"/>\n</g>\n<!-- soft afternoon spill -->\n<path d=\"M0 0H900V390Q500 340 0 510Z\" fill=\"#ffe4b0\" opacity=\".15\"/>\n<ellipse cx=\"460\" cy=\"510\" rx=\"430\" ry=\"390\" fill=\"#ffdfa6\" opacity=\".12\" filter=\"url(#shadow)\"/>\n<!-- monitor -->\n<g transform=\"translate(205 22)\">\n <rect x=\"-12\" y=\"-10\" width=\"520\" height=\"270\" rx=\"20\" fill=\"#46382f\" opacity=\".35\" filter=\"url(#shadow)\"/>\n <rect width=\"500\" height=\"245\" rx=\"16\" fill=\"#d8d6ca\" stroke=\"#514d46\" stroke-width=\"10\"/>\n <rect x=\"15\" y=\"15\" width=\"470\" height=\"208\" rx=\"8\" fill=\"url(#screen)\"/>\n <rect x=\"38\" y=\"38\" width=\"130\" height=\"14\" rx=\"4\" fill=\"#a8bba7\"/>\n <rect x=\"38\" y=\"67\" width=\"210\" height=\"7\" rx=\"3\" fill=\"#708d8c\"/>\n <rect x=\"38\" y=\"84\" width=\"165\" height=\"7\" rx=\"3\" fill=\"#708d8c\"/>\n <rect x=\"38\" y=\"117\" width=\"180\" height=\"80\" rx=\"7\" fill=\"#607d7c\"/>\n <rect x=\"232\" y=\"117\" width=\"225\" height=\"80\" rx=\"7\" fill=\"#e4c58c\"/>\n <path d=\"M220 245v32h60v-32\" fill=\"#aaa99e\" stroke=\"#555149\" stroke-width=\"5\"/>\n <path d=\"M160 277h180l30 25H130z\" fill=\"#b7b4a8\" stroke=\"#555149\" stroke-width=\"5\"/>\n</g>\n<!-- scattered sticky notes -->\n<g stroke=\"#8a6b4d\" stroke-width=\"3\">\n <path d=\"M55 90l82 -13 14 82 -82 13z\" fill=\"#e8d68e\"/>\n <path d=\"M755 75l78 8 -8 82 -78 -8z\" fill=\"#d88d72\"/>\n <path d=\"M80 385l72 -9 10 76 -72 9z\" fill=\"#9eaf91\"/>\n <path d=\"M760 420l82 -5 5 76 -82 5z\" fill=\"#e6c77f\"/>\n</g>\n<!-- left open notebook -->\n<g transform=\"translate(25 500) rotate(-8)\">\n <rect x=\"-7\" y=\"-8\" width=\"235\" height=\"330\" rx=\"9\" fill=\"#513d30\" opacity=\".3\"/>\n <path d=\"M0 0h112v300H0z\" fill=\"#f0e7d6\" stroke=\"#6f5945\" stroke-width=\"5\"/>\n <path d=\"M112 0h112v300H112z\" fill=\"#faf3e4\" stroke=\"#6f5945\" stroke-width=\"5\"/>\n <path d=\"M112 8v285\" stroke=\"#9e8a6f\" stroke-width=\"5\"/>\n <g stroke=\"#a8b6b0\" stroke-width=\"2\" opacity=\".8\"><path d=\"M15 48h83M15 72h83M15 96h83M15 120h83M15 144h83M15 168h83M15 192h83M125 48h83M125 72h83M125 96h83M125 120h83M125 144h83M125 168h83M125 192h83\"/></g>\n <path d=\"M20 28h70M130 28h65\" stroke=\"#ba826a\" stroke-width=\"4\"/>\n <g fill=\"#8a9d89\"><circle cx=\"12\" cy=\"230\" r=\"4\"/><circle cx=\"124\" cy=\"230\" r=\"4\"/></g>\n</g>\n<!-- central loose sheets -->\n<g transform=\"translate(320 360) rotate(7)\">\n <path d=\"M0 12l205 -20 35 250 -205 20z\" fill=\"#594332\" opacity=\".25\" filter=\"url(#soft)\"/>\n <path d=\"M0 0l205 -20 35 250 -205 20z\" fill=\"url(#paper)\" stroke=\"#806d56\" stroke-width=\"4\"/>\n <path d=\"M25 35l130 -13M28 58l155 -15M31 82l148 -14M35 106l125 -12M38 130l150 -14M42 154l110 -10\" stroke=\"#a7b4ac\" stroke-width=\"3\" opacity=\".75\"/>\n <path d=\"M40 190q38 -35 75 0t65 -10\" fill=\"none\" stroke=\"#7e91a0\" stroke-width=\"4\"/>\n</g>\n<g transform=\"translate(565 360) rotate(-9)\">\n <path d=\"M0 0h220v260H0z\" fill=\"#eee2ca\" stroke=\"#826b52\" stroke-width=\"4\"/>\n <path d=\"M25 35h165M25 60h165M25 85h145M25 110h160M25 135h130M25 160h160\" stroke=\"#a4b2aa\" stroke-width=\"3\"/>\n <rect x=\"130\" y=\"185\" width=\"60\" height=\"45\" rx=\"4\" fill=\"#d8c18d\"/>\n</g>\n<!-- keyboard -->\n<g transform=\"translate(300 690) rotate(-2)\">\n <rect x=\"-10\" y=\"-10\" width=\"430\" height=\"175\" rx=\"16\" fill=\"#675447\" opacity=\".35\"/>\n <rect width=\"410\" height=\"150\" rx=\"13\" fill=\"#c9c8bb\" stroke=\"#625d53\" stroke-width=\"6\"/>\n <g fill=\"#f2eee2\" stroke=\"#a6a398\" stroke-width=\"2\">\n <rect x=\"18\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"47\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"76\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"105\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"134\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"163\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"192\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"221\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"250\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"279\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"308\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"337\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"366\" y=\"18\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"18\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"47\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"76\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"105\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"134\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"163\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"192\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"221\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"250\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"279\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"308\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"337\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"366\" y=\"49\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"18\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"47\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"76\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"105\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"134\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"163\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"192\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"221\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"250\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"279\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"308\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"337\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/><rect x=\"366\" y=\"80\" width=\"23\" height=\"23\" rx=\"4\"/>\n <rect x=\"104\" y=\"111\" width=\"205\" height=\"22\" rx=\"4\"/>\n </g>\n</g>\n<!-- coffee -->\n<g transform=\"translate(70 850)\">\n <ellipse cx=\"65\" cy=\"88\" rx=\"67\" ry=\"17\" fill=\"#4e3427\" opacity=\".3\"/>\n <circle cx=\"65\" cy=\"65\" r=\"58\" fill=\"#e9e1d1\" stroke=\"#66584a\" stroke-width=\"7\"/>\n <circle cx=\"65\" cy=\"65\" r=\"43\" fill=\"#754a35\"/>\n <path d=\"M115 42q60 -10 44 45q-8 25 -47 20\" fill=\"none\" stroke=\"#e9e1d1\" stroke-width=\"15\"/>\n <path d=\"M52 5q-18 -28 0 -43M78 5q-8 -25 12 -38\" stroke=\"#f4e4c8\" stroke-width=\"5\" fill=\"none\" opacity=\".7\"/>\n</g>\n<!-- pens and pencil cup -->\n<g transform=\"translate(720 785) rotate(12)\">\n <path d=\"M0 0h120l-10 130H10z\" fill=\"#778b7b\" stroke=\"#4d5e50\" stroke-width=\"5\"/>\n <path d=\"M24 5l-12 -115M48 5l24 -135M76 5l55 -110\" stroke=\"#e5c16e\" stroke-width=\"10\" stroke-linecap=\"round\"/>\n <path d=\"M12 -105l-4 -20 18 16M64 -120l9 -20 8 21M122 -95l13 -17 2 25\" fill=\"#40372f\"/>\n</g>\n<!-- plant top right -->\n<g transform=\"translate(760 180)\" stroke=\"#4b684b\" stroke-width=\"5\">\n <path d=\"M50 155Q-5 75 10 0Q70 55 50 155M55 155Q80 40 155 30Q130 120 55 155M55 150Q30 65 90 35Q105 105 55 150\" fill=\"#7d956d\"/>\n <path d=\"M0 145h120l-12 105H12z\" fill=\"#b87a5a\" stroke=\"#724b36\"/>\n</g>\n<!-- chair edge at bottom -->\n<path d=\"M270 1100q10 -125 150 -145h160q130 20 150 145z\" fill=\"#65534a\" stroke=\"#493b34\" stroke-width=\"10\"/>\n<path d=\"M315 1080q25 -85 115 -95h160q85 10 110 95\" fill=\"none\" stroke=\"#8d7869\" stroke-width=\"8\"/>\n</svg>\n<div class=\"brand\">Expert Assistant<span>.</span></div><div class=\"copy\"><div class=\"eyebrow\">YOUR SPACE TO THINK</div><h1>Make room for<br>what matters.</h1><p>A calmer place for your tasks, notes, deadlines and ideas. Everything you need, gathered in one thoughtful workspace.</p></div>\n</section>\n<main class=\"auth\">\n<div class=\"topbar\"><span id=\"top-prompt\">New to Expert Assistant?</span><a href=\"#\" id=\"top-switch\">Create an account</a></div>\n<div class=\"main\"><div class=\"mobile-brand\">Expert Assistant<span>.</span></div><div class=\"kicker\" id=\"eyebrow\">WELCOME BACK</div><h2 id=\"heading\">Good to see<br>you again.</h2><p class=\"sub\" id=\"subtitle\">Sign in to pick up right where you left off.</p>\n<div class=\"tabs\"><button class=\"tab active\" id=\"signin-tab\" type=\"button\">Sign in</button><button class=\"tab\" id=\"register-tab\" type=\"button\">Create account</button></div>\n<form id=\"form\"><div class=\"field\" id=\"name-field\" hidden><label for=\"name\">Your name</label><input id=\"name\" autocomplete=\"name\" placeholder=\"e.g. Alex Morgan\"></div>\n<div class=\"field\"><label for=\"email\">Email address</label><input id=\"email\" type=\"email\" autocomplete=\"email\" placeholder=\"you@example.com\" required></div>\n<div class=\"field\"><label for=\"password\">Password</label><div class=\"input-wrap\"><input id=\"password\" type=\"password\" autocomplete=\"current-password\" placeholder=\"Enter your password\" minlength=\"8\" required><button class=\"show\" id=\"show\" type=\"button\">Show</button></div></div>\n<div class=\"field\" id=\"confirm-field\" hidden><label for=\"confirm\">Confirm password</label><input id=\"confirm\" type=\"password\" autocomplete=\"new-password\" placeholder=\"Re-enter your password\" minlength=\"8\"></div>\n<a href=\"#\" class=\"forgot\" id=\"forgot\">Forgot password?</a><button class=\"submit\" type=\"submit\"><span id=\"submit-text\">Sign in</span> &nbsp; \u2192</button><div class=\"status\" id=\"status\" role=\"status\"></div></form>\n<div class=\"divider\">A SPACE THAT'S YOURS</div><p class=\"terms\">By continuing, you agree to our <a href=\"#\">Terms of Service</a> and <a href=\"#\">Privacy Policy</a>.</p></div>\n<div class=\"footer\"><span>\u00a9 2026 EXPERT ASSISTANT</span><span>MADE FOR YOUR NEXT CHAPTER</span></div>\n</main></div>";
+const SCRIPT_JS = "const $=id=>document.getElementById(id);let mode='signin';\nfunction setMode(m){mode=m;let r=m==='register';$('signin-tab').classList.toggle('active',!r);$('register-tab').classList.toggle('active',r);$('name-field').hidden=!r;$('confirm-field').hidden=!r;$('forgot').hidden=r;$('eyebrow').textContent=r?'A FRESH START':'WELCOME BACK';$('heading').innerHTML=r?'Build a space<br>that feels like yours.':'Good to see<br>you again.';$('subtitle').textContent=r?'Create your account and bring your academic world together.':'Sign in to pick up right where you left off.';$('submit-text').textContent=r?'Create account':'Sign in';$('top-prompt').textContent=r?'Already have an account?':'New to Expert Assistant?';$('top-switch').textContent=r?'Sign in':'Create an account';$('password').autocomplete=r?'new-password':'current-password';$('status').classList.remove('show')}\n$('signin-tab').onclick=()=>setMode('signin');$('register-tab').onclick=()=>setMode('register');$('top-switch').onclick=e=>{e.preventDefault();setMode(mode==='signin'?'register':'signin')};\n$('show').onclick=()=>{let p=$('password'),s=p.type==='password';p.type=s?'text':'password';$('show').textContent=s?'Hide':'Show'};\n$('forgot').onclick=e=>{e.preventDefault();$('status').textContent='Connect this link to your password-reset flow.';$('status').classList.add('show')};\n$('form').onsubmit=e=>{e.preventDefault();if(mode==='register'&&$('password').value!==$('confirm').value){$('status').textContent='Your passwords do not match. Please try again.'}else{$('status').textContent=mode==='register'?'Form validated. Connect this action to your registration API.':'Form validated. Connect this action to your sign-in API.'}$('status').classList.add('show')};";
 
 export default function AuthPage() {
-  const router = useRouter();
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      await apiFetch<User>("/api/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-      router.push("/tasks");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  useEffect(() => {
+    const fn = new Function(SCRIPT_JS);
+    fn();
 
-  async function handleRegister(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    setError(null);
-    try {
-      await apiFetch<User>("/api/auth/register", {
-        method: "POST",
-        body: JSON.stringify({ full_name: fullName, email, password }),
-      });
-      router.push("/tasks");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
-    } finally {
-      setSubmitting(false);
-    }
-  }
+    const form = document.getElementById("form") as HTMLFormElement | null;
+    const statusEl = document.getElementById("status");
+    const emailEl = document.getElementById("email") as HTMLInputElement | null;
+    const passwordEl = document.getElementById("password") as HTMLInputElement | null;
+    const nameEl = document.getElementById("name") as HTMLInputElement | null;
+    const registerTab = document.getElementById("register-tab");
+    if (!form) return;
 
-  return (
-    <div className="max-w-md mx-auto pt-8">
-      <Card>
-        <CardHeader>
-          <CardTitle>Account</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <p className="mb-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg border border-red-200">
-              {error}
-            </p>
-          )}
-          <Tabs defaultValue="login">
-            <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="login">Sign In</TabsTrigger>
-              <TabsTrigger value="register">Register</TabsTrigger>
-            </TabsList>
+    const apiBase =
+      (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
-            <TabsContent value="login">
-              <form onSubmit={handleLogin} className="space-y-3">
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  required
-                />
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
-                  required
-                />
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? "Signing in..." : "Sign In"}
-                </Button>
-              </form>
-            </TabsContent>
+    const onSubmit = async (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const isRegister = registerTab?.getAttribute("aria-selected") === "true";
+      const email = emailEl?.value.trim() || "";
+      const password = passwordEl?.value || "";
+      const full_name = nameEl?.value.trim() || "";
 
-            <TabsContent value="register">
-              <form onSubmit={handleRegister} className="space-y-3">
-                <Input
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Full Name"
-                  required
-                />
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  required
-                />
-                <Input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password (min 6 chars)"
-                  minLength={6}
-                  required
-                />
-                <Button type="submit" className="w-full" disabled={submitting}>
-                  {submitting ? "Creating account..." : "Create Account"}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
-        </CardContent>
-      </Card>
-    </div>
-  );
+      if (statusEl) {
+        statusEl.textContent = isRegister ? "Creating account..." : "Signing in...";
+      }
+
+      try {
+        const res = await fetch(
+          `${apiBase}${isRegister ? "/api/auth/register" : "/api/auth/login"}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(
+              isRegister ? { full_name, email, password } : { email, password }
+            ),
+          }
+        );
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(
+            typeof err?.detail === "string" ? err.detail : `Request failed (${res.status})`
+          );
+        }
+        window.location.href = "/";
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = err instanceof Error ? err.message : "Authentication failed.";
+        }
+      }
+    };
+
+    form.addEventListener("submit", onSubmit, true);
+    return () => form.removeEventListener("submit", onSubmit, true);
+  }, []);
+
+  return <div ref={containerRef} dangerouslySetInnerHTML={{ __html: BODY_HTML }} />;
 }

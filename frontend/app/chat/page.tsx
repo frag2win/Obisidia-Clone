@@ -80,7 +80,13 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 h-[calc(100vh-9rem)]">
+    <div className="space-y-4">
+      <div className="rounded-2xl border border-[#1E242B]/12 bg-[#D7E2D8] px-4 py-3 text-sm text-[#1E242B] flex items-center gap-2">
+        <Sparkles className="h-4 w-4 shrink-0 text-[#4E6351]" />
+        <span>
+          Day 2 Readiness: Chat shell, message history, and file attachment trigger are ready for Gemini + RAG integration.
+        </span>
+      </div>
       <Card className="p-4 flex flex-col gap-3 overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-sm">Knowledge Files</h2>
